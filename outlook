@@ -1,0 +1,51 @@
+import os
+import win32com.client
+from datetime import datetime
+
+# === CONFIGURAÇÕES ===
+PASTA_DESTINO = r"xxxx"  # Altere para onde quiser salvar os anexos
+ASSUNTO_DESEJADO = "xxxx"
+PASTA_OUTLOOK = "xxxxx"
+ANO_DESEJADO = 2025
+MESES_DESEJADOS = [6, 7]  # Junho e Julho
+
+# === CRIA A PASTA DESTINO SE NÃO EXISTIR ===
+if not os.path.exists(PASTA_DESTINO):
+    os.makedirs(PASTA_DESTINO)
+
+# === CONECTA AO OUTLOOK ===
+outlook = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
+
+# === ACESSA A CONTA PRINCIPAL ===
+conta = outlook.Folders.Item(xxxx")  # Altere para seu e-mail se tiver várias contas
+pasta_rpa = conta.Folders(PASTA_OUTLOOK)
+
+# === BUSCA EMAILS NA PASTA ===
+itens = pasta_rpa.Items
+itens.Sort("[ReceivedTime]", True)  # Ordena por data decrescente
+
+# === FILTRA E PROCESSA ===
+print("Buscando e-mails...")
+
+for item in itens:
+    if item.Class != 43:  # Ignora itens que não são e-mails
+        continue
+
+    assunto = item.Subject
+    data_recebido = item.ReceivedTime
+
+    if ASSUNTO_DESEJADO in assunto:
+        if data_recebido.year == ANO_DESEJADO and data_recebido.month in MESES_DESEJADOS:
+            print(f"Encontrado: {assunto} - {data_recebido.strftime('%d/%m/%Y %H:%M:%S')}")
+
+            for anexo in item.Attachments:
+                # Cria nome único com base na data e hora do e-mail
+                data_formatada = data_recebido.strftime("%Y-%m-%d_%H-%M-%S")
+                nome_base, extensao = os.path.splitext(anexo.FileName)
+                nome_arquivo_unico = f"{nome_base}_{data_formatada}{extensao}"
+                caminho_completo = os.path.join(PASTA_DESTINO, nome_arquivo_unico)
+
+                anexo.SaveAsFile(caminho_completo)
+                print(f"Anexo salvo: {nome_arquivo_unico}")
+
+print("Concluído.")
